@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S HALLE — Angaari kulude kalkulaator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky:        #EBF4FB;
+  --sky-mid:    #D0E8F7;
+  --sky-border: #B8D8F0;
+  --blue:       #2E6DA4;
+  --blue-dk:    #1E4E7A;
+  --blue-lt:    #F0F8FF;
+  --ice:        #F7FBFF;
+  --slate:      #4A6080;
+  --slate-lt:   #8BA3BE;
+  --text:       #1A2D40;
+  --text-mid:   #3E566E;
+  --text-lt:    #6B8299;
+  --orange:     #E8500A;
+  --orange-lt:  #FFF1EB;
+  --green:      #1A8C5A;
+  --green-lt:   #EBF7F2;
+  --white:      #FFFFFF;
+  --shadow:     0 1px 4px rgba(30,78,122,0.08);
+  --shadow-md:  0 4px 16px rgba(30,78,122,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--ice);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 13px;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--sky-border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  margin-right: 32px;
+}
+.topbar-mark {
+  width: 30px; height: 30px;
+  background: var(--blue-dk);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+}
+.topbar-mark svg { width: 16px; height: 16px; }
+.topbar-name {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+.topbar-sub {
+  font-size: 11px;
+  color: var(--slate-lt);
+  font-weight: 400;
+}
+.topbar-steps {
+  display: flex;
+  gap: 0;
+  flex: 1;
+}
+.step-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  height: 56px;
+  font-size: 12px;
+  color: var(--slate-lt);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.step-tab:hover { color: var(--blue); }
+.step-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.step-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--slate-lt);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-tab.active .step-num { background: var(--blue); color: #fff; }
+.step-tab.done .step-num { background: var(--green); color: #fff; }
+
+/* ── ZONE STRIP ── */
+.zone-strip {
+  background: var(--sky);
+  border-bottom: 1px solid var(--sky-border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+}
+.zone-strip-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.zone-btns { display: flex; gap: 4px; }
+.zone-btn {
+  padding: 4px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--sky-border);
+  background: var(--white);
+  color: var(--slate);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: 0.5px;
+}
+.zone-btn:hover { border-color: var(--blue); color: var(--blue); }
+.zone-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.zone-strip-info {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--slate-lt);
+  display: flex; align-items: center; gap: 6px;
+}
+.zone-strip-info span { color: var(--blue); font-weight: 600; }
+
+/* ── MAIN LAYOUT ── */
+.calc-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── PANELS / CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--sky-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-head {
+  background: var(--sky);
+  border-bottom: 1px solid var(--sky-border);
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-head-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-head-title {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-dk);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.card-body { padding: 18px; }
+
+/* ── DIMS GRID ── */
+.dims-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.dim-box {
+  background: var(--sky);
+  border: 1px solid var(--sky-border);
+  border-radius: 6px;
+  padding: 10px 10px 8px;
+  text-align: center;
+}
+.dim-box label {
+  display: block;
+  font-size: 10px;
+  color: var(--text-lt);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.dim-input-wrap {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.dim-input-wrap input {
+  width: 58px;
+  border: 1px solid var(--sky-border);
+  border-radius: 4px;
+  background: var(--white);
+  padding: 5px 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  font-family: 'Inter Tight', sans-serif;
+}
+.dim-input-wrap input:focus { outline: none; border-color: var(--blue); }
+.dim-unit { font-size: 11px; color: var(--slate-lt); font-weight: 500; }
+
+/* ── FORM FIELDS ── */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.field-row.single { grid-template-columns: 1fr; }
+.field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-lt);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.input-wrap {
+  display: flex;
+  border: 1px solid var(--sky-border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--white);
+  transition: border-color .15s;
+}
+.input-wrap:focus-within { border-color: var(--blue); }
+.input-wrap input, .input-wrap select {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-width: 0;
+}
+.input-wrap input:focus, .input-wrap select:focus { outline: none; }
+.input-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238BA3BE' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  cursor: pointer;
+}
+.input-unit {
+  background: var(--sky);
+  border-left: 1px solid var(--sky-border);
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  display: flex; align-items: center;
+  white-space: nowrap;
+}
+.field-hint { font-size: 10px; color: var(--slate-lt); }
+
+/* ── INSULATION TOGGLE ── */
+.insul-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.insul-btn {
+  border: 1px solid var(--sky-border);
+  border-radius: 7px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--white);
+  transition: all .15s;
+}
+.insul-btn:hover { border-color: var(--blue); background: var(--blue-lt); }
+.insul-btn.active { border-color: var(--blue); background: var(--blue-lt); box-shadow: 0 0 0 2px rgba(46,109,164,0.15); }
+.insul-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+.insul-name { font-size: 11px; font-weight: 700; color: var(--blue-dk); text-transform: uppercase; letter-spacing: 0.5px; }
+.insul-sub { font-size: 10px; color: var(--slate-lt); margin-top: 1px; }
+
+/* ── PRICE BADGE ── */
+.price-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--green-lt);
+  border: 1px solid rgba(26,140,90,0.2);
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 10.5px;
+  color: var(--green);
+  font-weight: 600;
+  margin-top: 5px;
+  display: none;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--sky-border);
+  margin: 14px 0;
+}
+
+/* ── RESULT PANEL ── */
+.result-col { display: flex; flex-direction: column; gap: 16px; }
+
+.result-card {
+  background: var(--white);
+  border: 1px solid var(--sky-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.result-head {
+  background: var(--orange);
+  padding: 13px 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.result-head-title {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+.result-body { padding: 18px; }
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.meta-box {
+  background: var(--sky);
+  border: 1px solid var(--sky-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.meta-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-lt); margin-bottom: 3px; }
+.meta-val { font-family: 'Inter Tight', sans-serif; font-size: 16px; font-weight: 600; color: var(--blue-dk); }
+
+.cost-list { }
+.cost-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sky-border);
+  gap: 8px;
+}
+.cost-item:last-child { border-bottom: none; }
+.cost-item-label { font-size: 11.5px; color: var(--slate); font-weight: 400; }
+.cost-item-val { font-family: 'Inter Tight', sans-serif; font-size: 13px; font-weight: 600; color: var(--blue-dk); white-space: nowrap; }
+.cost-item.subtotal { border-top: 2px solid var(--sky-border); padding-top: 10px; margin-top: 4px; background: var(--sky); margin-left: -18px; margin-right: -18px; padding-left: 18px; padding-right: 18px; }
+.cost-item.subtotal .cost-item-label { color: var(--blue-dk); font-weight: 600; font-size: 12px; }
+.cost-item.subtotal .cost-item-val { color: var(--blue-dk); font-size: 15px; }
+
+.margin-block {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--sky);
+  border: 1px solid var(--sky-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 14px;
+}
+.margin-label { font-size: 11px; color: var(--slate); flex: 1; font-weight: 500; }
+.margin-input {
+  width: 56px;
+  background: var(--white);
+  border: 1px solid var(--sky-border);
+  border-radius: 4px;
+  color: var(--blue-dk);
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px;
+}
+.margin-input:focus { outline: none; border-color: var(--orange); }
+.margin-pct { font-size: 12px; color: var(--slate-lt); font-weight: 600; }
+
+.total-box {
+  background: var(--orange);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  text-align: center;
+}
+.total-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: 5px; }
+.total-price { font-family: 'Inter Tight', sans-serif; font-size: 34px; font-weight: 700; color: #fff; line-height: 1; }
+.total-sub { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 4px; }
+
+.stat-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--sky);
+  border: 1px solid var(--sky-border);
+  border-radius: 5px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+.stat-label { font-size: 10px; color: var(--text-lt); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+.stat-val { font-family: 'Inter Tight', sans-serif; font-size: 16px; font-weight: 600; color: var(--blue-dk); }
+
+.kp-btn {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .15s;
+}
+.kp-btn:hover { background: var(--blue-dk); }
+
+/* ── NOTES CARD ── */
+.notes-card {
+  background: var(--white);
+  border: 1px solid var(--sky-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.notes-head {
+  background: var(--sky);
+  border-bottom: 1px solid var(--sky-border);
+  padding: 9px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+.notes-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.note-item { display: flex; gap: 6px; font-size: 11px; color: var(--slate); line-height: 1.4; }
+.note-dot { color: var(--blue); flex-shrink: 0; font-size: 12px; margin-top: 1px; }
+
+/* ── PRINT ── */
+@media print {
+  .topbar, .zone-strip, .calc-main { display: none !important; }
+  body { background: #fff; }
+  #kp-wrapper { margin: 0 !important; }
+}
+@media (max-width: 860px) {
+  .calc-main { grid-template-columns: 1fr; }
+  .topbar-steps { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a class="topbar-logo" href="#">
+    <div class="topbar-mark">
+      <svg viewBox="0 0 16 16" fill="none">
+        <path d="M2 14L8 2L14 14" stroke="#7BBDE4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4.5 10h7" stroke="#7BBDE4" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="topbar-name">S HALLE</div>
+      <div class="topbar-sub">Angaari kalkulaator</div>
+    </div>
+  </a>
+  <div class="topbar-steps">
+    <div class="step-tab active">
+      <div class="step-num">1</div>Parameetrid
+    </div>
+    <div class="step-tab">
+      <div class="step-num">2</div>Soojustus
+    </div>
+    <div class="step-tab">
+      <div class="step-num">3</div>Konstruktsioon
+    </div>
+    <div class="step-tab">
+      <div class="step-num">4</div>KP
+    </div>
+  </div>
+</div>
+
+<!-- ZONE STRIP -->
+<div class="zone-strip">
+  <span class="zone-strip-label">❄ Lumekoormus</span>
+  <div class="zone-btns">
+    <button class="zone-btn" onclick="setZone(1,this)">Tsoon I</button>
+    <button class="zone-btn active" onclick="setZone(2,this)">Tsoon II</button>
+    <button class="zone-btn" onclick="setZone(3,this)">Tsoon III</button>
+  </div>
+  <div class="zone-strip-info" id="zone-text">
+    Lumetsoon II · sisestage metalli kulu kg/m² jaotises 3
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="calc-main">
+
+  <!-- COL 1: IZMĒRI + PANEĻI -->
+  <div>
+
+    <!-- CARD 1: IZMĒRI -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-head-num">1</div>
+        <div class="card-head-title">Angaari parameetrid</div>
+      </div>
+      <div class="card-body">
+        <div class="dims-grid">
+          <div class="dim-box">
+            <label>Pikkus</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="length" value="24" min="6" max="120" step="6" oninput="calc()">
+              <span class="dim-unit">m</span>
+            </div>
+          </div>
+          <div class="dim-box">
+            <label>Laius</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="width" value="12" min="6" max="36" step="3" oninput="calc()">
+              <span class="dim-unit">m</span>
+            </div>
+          </div>
+          <div class="dim-box">
+            <label>Kõrgus</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="height" value="5" min="3" max="12" step="0.5" oninput="calc()">
+              <span class="dim-unit">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Katuse tüüp</label>
+            <div class="input-wrap">
+              <select id="roof-type" onchange="calc()">
+                <option value="1.0">Ühekaldeline (standard)</option>
+                <option value="1.08">Kahekaldeline (+8%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Katuse kalle</label>
+            <div class="input-wrap">
+              <select id="roof-angle" onchange="calc()">
+                <option value="1.0">5° (standard)</option>
+                <option value="1.02">8°</option>
+                <option value="1.04">12°</option>
+                <option value="1.06">15°</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: SILTINĀJUMS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-num">2</div>
+        <div class="card-head-title">Soojustus ja paneelid</div>
+      </div>
+      <div class="card-body">
+        <div class="insul-toggle">
+          <div class="insul-btn active" onclick="setInsul('pir',this)">
+            <span class="insul-icon">🔶</span>
+            <div class="insul-name">PIR</div>
+            <div class="insul-sub">Polüuretaan</div>
+          </div>
+          <div class="insul-btn" onclick="setInsul('mw',this)">
+            <span class="insul-icon">🪨</span>
+            <div class="insul-name">MV MiWo</div>
+            <div class="insul-sub">Kivivill</div>
+          </div>
+          <div class="insul-btn" onclick="setInsul('cold',this)">
+            <span class="insul-icon">🏗</span>
+            <div class="insul-name">Külm</div>
+            <div class="insul-sub">Ilma sooj.</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="wall-thick-group">
+            <label>Seina paneeli paksus</label>
+            <div class="input-wrap">
+              <select id="wall-thickness" onchange="calc()"></select>
+            </div>
+            <div class="price-badge" id="wall-price-info">✓ &nbsp;<span id="wall-price-text"></span></div>
+          </div>
+          <div class="field">
+            <label>Paneeli laius</label>
+            <div class="input-wrap">
+              <select id="wall-width" onchange="calc()">
+                <option value="1000">1000 mm</option>
+                <option value="1150" selected>1150 mm</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" id="roof-thick-group">
+            <label>Katusepaneeli paksus</label>
+            <div class="input-wrap">
+              <select id="roof-thickness" onchange="calc()"></select>
+            </div>
+            <div class="price-badge" id="roof-price-info">✓ &nbsp;<span id="roof-price-text"></span></div>
+          </div>
+          <div class="field">
+            <label>Katusepaneeli laius</label>
+            <div class="input-wrap">
+              <select id="roof-width" onchange="calc()">
+                <option value="1000" selected>1000 mm</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COL 2: KONSTRUKCIJA + PIEDERUMI -->
+  <div>
+
+    <!-- CARD 3: KONSTRUKCIJA -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-head-num">3</div>
+        <div class="card-head-title">Konstruktsioon ja paigaldus</div>
+      </div>
+      <div class="card-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Metalli hind</label>
+            <div class="input-wrap">
+              <input type="number" id="steel-price" value="1350" min="800" max="2500" oninput="calc()">
+              <span class="input-unit">€/t</span>
+            </div>
+            <div class="field-hint">Turg: 1200–1600 €/t</div>
+          </div>
+          <div class="field">
+            <label>Metalli kulu</label>
+            <div class="input-wrap">
+              <input type="number" id="steel-kg" value="35" min="10" max="120" step="1" oninput="calc()">
+              <span class="input-unit">kg/m²</span>
+            </div>
+            <div class="field-hint">Tsoon II std: 35 · zona III: ~40</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Konstruktsiooni paigaldus</label>
+            <div class="input-wrap">
+              <input type="number" id="steel-install" value="400" min="50" max="1200" oninput="calc()">
+              <span class="input-unit">€/t</span>
+            </div>
+            <div class="field-hint">Standard: 350–500 €/t</div>
+          </div>
+          <div class="field">
+            <label>Paneelide paigaldus</label>
+            <div class="input-wrap">
+              <input type="number" id="panel-install" value="8" min="3" max="25" oninput="calc()">
+              <span class="input-unit">€/m²</span>
+            </div>
+            <div class="field-hint">Standard: 6–12 €/m²</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Tarne</label>
+            <div class="input-wrap">
+              <input type="number" id="delivery" value="1800" min="0" oninput="calc()">
+              <span class="input-unit">€</span>
+            </div>
+            <div class="field-hint">EXW Poola → turg</div>
+          </div>
+          <div class="field">
+            <label>Lisakulud (mehhanismid)</label>
+            <div class="input-wrap">
+              <input type="number" id="extra-costs" value="0" min="0" oninput="calc()">
+              <span class="input-unit">€</span>
+            </div>
+            <div class="field-hint">Kraana, tõstuk</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4: PIEDERUMI -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-num">4</div>
+        <div class="card-head-title">Avad ja tarvikud</div>
+      </div>
+      <div class="card-body">
+        <div class="field-row triple">
+          <div class="field">
+            <label>Sektsionaalväravad</label>
+            <div class="input-wrap">
+              <input type="number" id="gates" value="1" min="0" max="10" oninput="calc()">
+              <span class="input-unit">tk</span>
+            </div>
+            <div class="field-hint">≈ 1 500 € tk</div>
+          </div>
+          <div class="field">
+            <label>Aknad / valgusribad</label>
+            <div class="input-wrap">
+              <input type="number" id="windows" value="0" min="0" oninput="calc()">
+              <span class="input-unit">tk</span>
+            </div>
+            <div class="field-hint">≈ 300 € tk</div>
+          </div>
+          <div class="field">
+            <label>Metalluksed</label>
+            <div class="input-wrap">
+              <input type="number" id="doors" value="1" min="0" oninput="calc()">
+              <span class="input-unit">tk</span>
+            </div>
+            <div class="field-hint">≈ 400 € tk</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- CARD 5: PAMATI -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div class="card-head-num">5</div>
+        <div class="card-head-title">Vundament (punktvundament)</div>
+      </div>
+      <div class="card-body">
+
+        <!-- auto-count info -->
+        <div style="background:var(--sky);border:1px solid var(--sky-border);border-radius:6px;padding:9px 13px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:11px;color:var(--slate);flex:1">
+            Automaatne arv: <strong id="found-auto-display" style="color:var(--blue-dk)">—</strong> tk
+            &nbsp;·&nbsp; 1 igale teljele iga
+            <input id="found-step" type="number" value="6" min="1" max="12" step="1" oninput="calc()"
+              style="width:40px;border:1px solid var(--sky-border);border-radius:3px;padding:2px 4px;font-size:12px;font-weight:700;color:var(--blue-dk);text-align:center;background:var(--white);font-family:inherit"> m
+          </span>
+          <span style="font-size:10px;color:var(--slate-lt)">Muuda sammu →</span>
+        </div>
+
+        <!-- 4 editable fields in 2x2 grid -->
+        <div class="field-row">
+          <div class="field">
+            <label>Materjali hind / tk</label>
+            <div class="input-wrap">
+              <input type="number" id="found-mat-price" value="350" min="0" step="10" oninput="calc()">
+              <span class="input-unit">€</span>
+            </div>
+            <div class="field-hint">Betoonplokid, standard: 350 €</div>
+          </div>
+          <div class="field">
+            <label>Paigaldus / tk</label>
+            <div class="input-wrap">
+              <input type="number" id="found-inst-price" value="150" min="0" step="10" oninput="calc()">
+              <span class="input-unit">€</span>
+            </div>
+            <div class="field-hint">Paigaldamine, standard: 150 €</div>
+          </div>
+        </div>
+
+        <!-- totals readonly display -->
+        <div class="field-row" style="margin-bottom:0">
+          <div class="field">
+            <label>Materjalid kokku</label>
+            <div class="input-wrap" style="background:var(--sky)">
+              <input type="text" id="found-mat-total" readonly
+                style="color:var(--blue-dk);font-weight:700;background:transparent;cursor:default;font-family:inherit">
+              <span class="input-unit">€</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Paigaldus kokku</label>
+            <div class="input-wrap" style="background:var(--sky)">
+              <input type="text" id="found-inst-total" readonly
+                style="color:var(--orange);font-weight:700;background:transparent;cursor:default;font-family:inherit">
+              <span class="input-unit">€</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COL 3: RESULTS -->
+  <div class="result-col">
+
+    <div class="result-card">
+      <div class="result-head">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span class="result-head-title">Arvutus</span>
+      </div>
+      <div class="result-body">
+        <div class="meta-grid">
+          <div class="meta-box">
+            <div class="meta-label">Pindala</div>
+            <div class="meta-val" id="r-area">288 m²</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Paneelid</div>
+            <div class="meta-val" id="r-panel-area">— m²</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Metall</div>
+            <div class="meta-val" id="r-steel-tons">—</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Tsoon</div>
+            <div class="meta-val" id="r-zone">II</div>
+          </div>
+        </div>
+
+        <div class="cost-list">
+          <div class="cost-item">
+            <span class="cost-item-label">Metallkonstruktsioon</span>
+            <span class="cost-item-val" id="r-steel">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Seinapaneelid</span>
+            <span class="cost-item-val" id="r-wall-panels">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Katusepaneelid</span>
+            <span class="cost-item-val" id="r-roof-panels">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Kinnitused +15%</span>
+            <span class="cost-item-val" id="r-fasteners">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Konstruktsiooni paigaldus</span>
+            <span class="cost-item-val" id="r-install-steel">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Paneelide paigaldus</span>
+            <span class="cost-item-val" id="r-install-panels">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Väravad / aknad / uksed</span>
+            <span class="cost-item-val" id="r-extras">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Tarne + mehhanismid</span>
+            <span class="cost-item-val" id="r-logistics">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Vundament — materjalid</span>
+            <span class="cost-item-val" id="r-found-mat">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Vundament — paigaldus</span>
+            <span class="cost-item-val" id="r-found-inst">—</span>
+          </div>
+          <div class="cost-item">
+            <span class="cost-item-label">Projekt (3%)</span>
+            <span class="cost-item-val" id="r-project">—</span>
+          </div>
+          <div class="cost-item subtotal">
+            <span class="cost-item-label">Omahind kokku</span>
+            <span class="cost-item-val" id="r-cost">—</span>
+          </div>
+        </div>
+
+        <div class="margin-block">
+          <span class="margin-label">Juurdehindlus</span>
+          <input type="number" class="margin-input" id="margin" value="10" min="0" max="50" oninput="calc()">
+          <span class="margin-pct">%</span>
+        </div>
+
+        <div class="total-box">
+          <div class="total-label">KP hind kliendile</div>
+          <div class="total-price" id="r-total">— €</div>
+          <div class="total-sub">käibemaksuta</div>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-label">Hind / m²</span>
+          <span class="stat-val" id="r-per-m2">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Juurdehindlus €</span>
+          <span class="stat-val" id="r-margin-eur" style="color:var(--blue)">—</span>
+        </div>
+
+        <button class="kp-btn" onclick="printResult()">📄 Koosta KP kliendile</button>
+      </div>
+    </div>
+
+    <div class="notes-card">
+      <div class="notes-head">Arvutuse tingimused</div>
+      <div class="notes-body">
+        <div class="note-item"><span class="note-dot">▸</span>ARPANEL hinnad · EXW Poola · ilma tollita</div>
+        <div class="note-item"><span class="note-dot">▸</span>Kinnitused ja viimistlus: +15% paneelide hinnast</div>
+        <div class="note-item"><span class="note-dot">▸</span>Projekt: 3% omahinnast</div>
+        <div class="note-item"><span class="note-dot">▸</span>Pamati: 1 igale teljele iga 6 m · 350 €/tk materjalid · 150 €/tk paigaldus (muudetav)</div>
+        <div class="note-item"><span class="note-dot">▸</span>Metalli kulu: <span id="note-steel">35</span> kg/m² (std. tsoon II)</div>
+        <div class="note-item"><span class="note-dot">▸</span>Indikaatiivne arvutus · täpne KP müügijuhilt</div>
+        <div class="note-item"><span class="note-dot">▸</span>Kehtivusaeg: 14 tööpäeva</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /calc-main -->
+
+<script>
+const PIR_WALL = {
+  "60_1000_0505":21.87,"60_1000_0504":20.87,"80_1000_0505":24.38,"80_1000_0504":23.38,
+  "100_1000_0505":26.93,"100_1000_0504":25.93,"120_1000_0505":29.27,"120_1000_0504":28.27,
+  "140_1000_0505":32.47,"140_1000_0504":31.47,"160_1000_0505":35.04,"160_1000_0504":34.04,
+  "200_1000_0505":40.72,"200_1000_0504":39.72,
+  "60_1150_0505":21.67,"60_1150_0504":20.67,"80_1150_0505":24.18,"80_1150_0504":23.18,
+  "100_1150_0505":26.73,"100_1150_0504":25.73,"120_1150_0505":29.07,"120_1150_0504":28.07,
+  "140_1150_0505":32.27,"140_1150_0504":31.27,"160_1150_0505":34.84,"160_1150_0504":33.84,
+  "200_1150_0505":40.52,"200_1150_0504":39.52,
+};
+const PIR_ROOF = {
+  "60_1000_0505":23.03,"60_1000_0504":22.03,"80_1000_0505":25.70,"80_1000_0504":24.70,
+  "100_1000_0505":28.32,"100_1000_0504":27.32,"120_1000_0505":30.72,"120_1000_0504":29.72,
+  "160_1000_0505":35.75,"160_1000_0504":34.75,
+};
+const MW_WALL = {
+  "80_1000":27.54,"100_1000":30.14,"120_1000":33.00,"150_1000":37.07,"160_1000":38.98,
+  "180_1000":42.75,"200_1000":45.18,"220_1000":48.58,"240_1000":50.25,
+  "80_1150":27.34,"100_1150":29.94,"120_1150":32.80,"150_1150":36.87,"160_1150":38.78,
+  "180_1150":42.55,"200_1150":44.98,"220_1150":48.38,"240_1150":50.05,
+  "80_1100":28.54,"100_1100":31.22,"120_1100":34.16,"150_1100":38.35,"160_1100":38.40,
+  "180_1100":44.15,"200_1100":46.65,"220_1100":50.05,"240_1100":49.85,
+};
+
+let insulType = 'pir';
+let snowZone = 2;
+const ZONE_STEEL_COEFF = {1:0.90,2:1.0,3:1.15};
+
+function setZone(z,btn){
+  snowZone=z;
+  document.querySelectorAll('.zone-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('r-zone').textContent=['','I','II','III'][z];
+  document.getElementById('zone-text').textContent=`Lumetsoon ${['','I','II','III'][z]} · sisestage metalli kulu kg/m² jaotises 3`;
+  document.getElementById('note-steel').textContent=document.getElementById('steel-kg').value||35;
+  calc();
+}
+
+function setInsul(type,btn){
+  insulType=type;
+  document.querySelectorAll('.insul-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildThicknessOptions();
+  updateWidthOptions();
+  calc();
+}
+
+function buildThicknessOptions(){
+  const wSel=document.getElementById('wall-thickness');
+  const rSel=document.getElementById('roof-thickness');
+  wSel.innerHTML=''; rSel.innerHTML='';
+  if(insulType==='cold'){
+    document.getElementById('wall-thick-group').style.opacity='0.5';
+    document.getElementById('roof-thick-group').style.opacity='0.5';
+    wSel.add(new Option('Profileeritud plekk (8 €/m²)','8'));
+    rSel.add(new Option('Profileeritud plekk (8 €/m²)','8'));
+  } else {
+    document.getElementById('wall-thick-group').style.opacity='1';
+    document.getElementById('roof-thick-group').style.opacity='1';
+    const wOpts=insulType==='pir'?[60,80,100,120,140,160,200]:[80,100,120,150,160,180,200,220,240];
+    wOpts.forEach(t=>{const o=new Option(`${t} mm`,t);if(t===100)o.selected=true;wSel.add(o);});
+    [60,80,100,120,160].forEach(t=>{const o=new Option(`${t} mm${insulType==='mw'?' (PIR katus)':''}`,t);if(t===100)o.selected=true;rSel.add(o);});
+  }
+  updatePriceInfo();
+}
+
+function updateWidthOptions(){
+  const wSel=document.getElementById('wall-width');
+  wSel.innerHTML=insulType==='mw'
+    ?'<option value="1000">1000 mm</option><option value="1150" selected>1150 mm</option><option value="1100">1100 mm</option>'
+    :'<option value="1000">1000 mm</option><option value="1150" selected>1150 mm</option>';
+}
+
+function getPirWallPrice(t,w){return PIR_WALL[`${t}_${w}_0505`]||PIR_WALL[`${t}_1000_0505`]||0;}
+function getMwWallPrice(t,w){return MW_WALL[`${t}_${w}`]||MW_WALL[`${t}_1000`]||0;}
+function getPirRoofPrice(t){return PIR_ROOF[`${t}_1000_0505`]||0;}
+
+function updatePriceInfo(){
+  const wT=parseInt(document.getElementById('wall-thickness').value)||0;
+  const wW=parseInt(document.getElementById('wall-width').value)||1150;
+  const rT=parseInt(document.getElementById('roof-thickness').value)||0;
+  let wP=0,rP=0;
+  if(insulType==='pir'){wP=getPirWallPrice(wT,wW);rP=getPirRoofPrice(rT);}
+  else if(insulType==='mw'){wP=getMwWallPrice(wT,wW);rP=getPirRoofPrice(rT);}
+  else{wP=8;rP=8;}
+  const wi=document.getElementById('wall-price-info');
+  const ri=document.getElementById('roof-price-info');
+  if(wP>0){wi.style.display='flex';document.getElementById('wall-price-text').textContent=insulType==='cold'?'8.00 €/m² — profileeritud plekk':wP.toFixed(2)+' €/m² (EXW Poola)';}
+  else wi.style.display='none';
+  if(rP>0){ri.style.display='flex';document.getElementById('roof-price-text').textContent=insulType==='cold'?'8.00 €/m² — profileeritud plekk':rP.toFixed(2)+' €/m² (EXW Poola)';}
+  else ri.style.display='none';
+}
+
+function fmt(n){return Math.round(n).toLocaleString('et-EE')+' €';}
+function m(n){return Math.round(n).toLocaleString('et-EE');}
+
+function calc(){
+  updatePriceInfo();
+  const L=parseFloat(document.getElementById('length').value)||0;
+  const W=parseFloat(document.getElementById('width').value)||0;
+  const H=parseFloat(document.getElementById('height').value)||0;
+  const roofC=parseFloat(document.getElementById('roof-type').value)||1;
+  const angC=parseFloat(document.getElementById('roof-angle').value)||1;
+  const wT=parseInt(document.getElementById('wall-thickness').value)||0;
+  const wW=parseInt(document.getElementById('wall-width').value)||1150;
+  const rT=parseInt(document.getElementById('roof-thickness').value)||0;
+  const steelP=parseFloat(document.getElementById('steel-price').value)||1350;
+  const steelKg=parseFloat(document.getElementById('steel-kg').value)||35;
+  const steelInst=parseFloat(document.getElementById('steel-install').value)||400;
+  const panelInst=parseFloat(document.getElementById('panel-install').value)||8;
+  const extra=parseFloat(document.getElementById('extra-costs').value)||0;
+  const gates=parseInt(document.getElementById('gates').value)||0;
+  const windows=parseInt(document.getElementById('windows').value)||0;
+  const doors=parseInt(document.getElementById('doors').value)||0;
+  const delivery=parseFloat(document.getElementById('delivery').value)||0;
+  const margin=parseFloat(document.getElementById('margin').value)||0;
+
+  const area=L*W;
+  const steelTons=area*steelKg/1000;
+  const wallArea=2*(L+W)*H;
+  const roofArea=L*W*roofC*angC;
+  const totalPanelArea=wallArea+roofArea;
+
+  document.getElementById('r-area').textContent=area.toLocaleString('et-EE')+' m²';
+  document.getElementById('r-panel-area').textContent=Math.round(totalPanelArea)+' m²';
+  document.getElementById('r-steel-tons').textContent=steelTons.toFixed(2)+' t';
+  document.getElementById('r-zone').textContent=['','I','II','III'][snowZone];
+
+  let wP=0,rP=0;
+  if(insulType==='pir'){wP=wT>0?getPirWallPrice(wT,wW):0;rP=rT>0?getPirRoofPrice(rT):0;}
+  else if(insulType==='mw'){wP=wT>0?getMwWallPrice(wT,wW):0;rP=rT>0?getPirRoofPrice(rT):0;}
+  else{wP=8;rP=8;}
+
+  const wallCost=wallArea*wP;
+  const roofCost=roofArea*rP;
+  const panelTotal=wallCost+roofCost;
+  const steelCost=steelTons*steelP;
+  const fasteners=panelTotal*0.15;
+  const instSteel=steelTons*steelInst;
+  const instPanels=totalPanelArea*panelInst;
+  const openings=gates*1500+windows*300+doors*400;
+  const logistics=delivery+extra;
+
+  // Foundation
+  const foundStep   = parseFloat(document.getElementById('found-step').value)||6;
+  const foundMatPrc = parseFloat(document.getElementById('found-mat-price').value)||350;
+  const foundInstPrc= parseFloat(document.getElementById('found-inst-price').value)||150;
+  const foundCols   = Math.round(L/foundStep)+1;
+  const foundRows   = Math.round(W/foundStep)+1;
+  const foundCount  = L>0&&W>0 ? 2*(foundCols+foundRows)-4 : 0;
+  const foundMat    = foundCount*foundMatPrc;
+  const foundInst   = foundCount*foundInstPrc;
+
+  // Update foundation display fields
+  if(document.getElementById('found-auto-display'))
+    document.getElementById('found-auto-display').textContent=foundCount;
+  if(document.getElementById('found-mat-total'))
+    document.getElementById('found-mat-total').value=Math.round(foundMat).toLocaleString('et-EE');
+  if(document.getElementById('found-inst-total'))
+    document.getElementById('found-inst-total').value=Math.round(foundInst).toLocaleString('et-EE');
+
+  const subtotal=steelCost+panelTotal+fasteners+instSteel+instPanels+openings+logistics+foundMat+foundInst;
+  const projectFee=subtotal*0.03;
+  const totalCost=subtotal+projectFee;
+  const salePrice=totalCost/(1-margin/100);
+  const marginEur=salePrice-totalCost;
+
+  document.getElementById('r-steel').textContent=fmt(steelCost);
+  document.getElementById('r-wall-panels').textContent=wP>0?fmt(wallCost):'—';
+  document.getElementById('r-roof-panels').textContent=rP>0?fmt(roofCost):'—';
+  document.getElementById('r-fasteners').textContent=fmt(fasteners);
+  document.getElementById('r-install-steel').textContent=fmt(instSteel);
+  document.getElementById('r-install-panels').textContent=fmt(instPanels);
+  document.getElementById('r-extras').textContent=fmt(openings);
+  document.getElementById('r-logistics').textContent=fmt(logistics);
+  document.getElementById('r-found-mat').textContent=foundCount>0?fmt(foundMat):'—';
+  document.getElementById('r-found-inst').textContent=foundCount>0?fmt(foundInst):'—';
+  document.getElementById('r-project').textContent=fmt(projectFee);
+  document.getElementById('r-cost').textContent=fmt(totalCost);
+  document.getElementById('r-total').textContent=Math.round(salePrice).toLocaleString('et-EE')+' €';
+  document.getElementById('r-per-m2').textContent=area>0?Math.round(salePrice/area)+' €/m²':'—';
+  document.getElementById('r-margin-eur').textContent=fmt(marginEur);
+}
+
+function printResult(){ generateKP(); }
+
+function generateKP(){
+  const L=parseFloat(document.getElementById('length').value)||0;
+  const W=parseFloat(document.getElementById('width').value)||0;
+  const H=parseFloat(document.getElementById('height').value)||0;
+  const roofC=parseFloat(document.getElementById('roof-type').value)||1;
+  const angC=parseFloat(document.getElementById('roof-angle').value)||1;
+  const wT=parseInt(document.getElementById('wall-thickness').value)||0;
+  const wW=parseInt(document.getElementById('wall-width').value)||1150;
+  const rT=parseInt(document.getElementById('roof-thickness').value)||0;
+  const steelP=parseFloat(document.getElementById('steel-price').value)||1350;
+  const steelKg=parseFloat(document.getElementById('steel-kg').value)||35;
+  const steelInst=parseFloat(document.getElementById('steel-install').value)||400;
+  const panelInst=parseFloat(document.getElementById('panel-install').value)||8;
+  const extra=parseFloat(document.getElementById('extra-costs').value)||0;
+  const gates=parseInt(document.getElementById('gates').value)||0;
+  const windows=parseInt(document.getElementById('windows').value)||0;
+  const doors=parseInt(document.getElementById('doors').value)||0;
+  const delivery=parseFloat(document.getElementById('delivery').value)||0;
+  const margin=parseFloat(document.getElementById('margin').value)||0;
+
+  const area=L*W;
+  const steelTons=area*steelKg/1000;
+  const wallArea=2*(L+W)*H;
+  const roofArea=L*W*roofC*angC;
+  const totalPanelArea=wallArea+roofArea;
+
+  let wP=0,rP=0;
+  if(insulType==='pir'){wP=wT>0?getPirWallPrice(wT,wW):0;rP=rT>0?getPirRoofPrice(rT):0;}
+  else if(insulType==='mw'){wP=wT>0?getMwWallPrice(wT,wW):0;rP=rT>0?getPirRoofPrice(rT):0;}
+  else{wP=8;rP=8;}
+
+  const wallCost=wallArea*wP, roofCost=roofArea*rP, panelTotal=wallCost+roofCost;
+  const steelCost=steelTons*steelP, fasteners=panelTotal*0.15;
+  const instSteel=steelTons*steelInst, instPanels=totalPanelArea*panelInst;
+  const openings=gates*1500+windows*300+doors*400, logistics=delivery+extra;
+  const foundStep2   = parseFloat(document.getElementById('found-step').value)||6;
+  const foundMatPrc2 = parseFloat(document.getElementById('found-mat-price').value)||350;
+  const foundInstPrc2= parseFloat(document.getElementById('found-inst-price').value)||150;
+  const foundCols2   = Math.round(L/foundStep2)+1;
+  const foundRows2   = Math.round(W/foundStep2)+1;
+  const foundCount2  = L>0&&W>0 ? 2*(foundCols2+foundRows2)-4 : 0;
+  const foundMat2    = foundCount2*foundMatPrc2;
+  const foundInst2   = foundCount2*foundInstPrc2;
+  const subtotal=steelCost+panelTotal+fasteners+instSteel+instPanels+openings+logistics+foundMat2+foundInst2;
+  const projectFee=subtotal*0.03, totalCost=subtotal+projectFee;
+  const salePrice=totalCost/(1-margin/100), marginEur=salePrice-totalCost;
+  const k=salePrice/totalCost;
+
+  const insulName=insulType==='pir'?'PIR (polüuretaan)':insulType==='mw'?'MV MiWo (kivivill)':'Külm (ilma soojustuseta)';
+  const roofTypeName=document.getElementById('roof-type').options[document.getElementById('roof-type').selectedIndex].text;
+  const zoneName=['','I','II','III'][snowZone];
+  const today=new Date().toLocaleDateString('et-EE');
+  const validity=new Date(Date.now()+14*864e5).toLocaleDateString('et-EE');
+
+  const rows=[
+    ['1','Angaari raami metallkonstruktsioon (sambad, sõrestikud, talad)','t',steelTons.toFixed(2),m(steelP*k),m(steelCost*k)],
+    ['2','Seina liivõõrpaneelid '+insulName+' '+wT+'mm, laius'+wW+'mm','m²',m(wallArea),wP>0?(wP*k).toFixed(2):'—',wP>0?m(wallCost*k):'—'],
+    ['3','Katuse liivõõrpaneelid PIR '+rT+'mm, laius1000mm','m²',m(roofArea),rP>0?(rP*k).toFixed(2):'—',rP>0?m(roofCost*k):'—'],
+    ['4','Kinnitused, lisaelemendid, viimistlusribad (+15%)','komplekt','1','—',m(fasteners*k)],
+    ['5','Metallkonstruktsiooni paigaldus','t',steelTons.toFixed(2),m(steelInst*k),m(instSteel*k)],
+    ['6','Liivõõrpaneelide paigaldus (seinad + katus)','m²',m(totalPanelArea),(panelInst*k).toFixed(2),m(instPanels*k)],
+    gates>0?['7a','Sektsionaalväravad','tk',gates,m(1500*k),m(gates*1500*k)]:null,
+    windows>0?['7b','Aknad / valgusribad lentes','tk',windows,m(300*k),m(windows*300*k)]:null,
+    doors>0?['7c','Metalluksed','tk',doors,m(400*k),m(doors*400*k)]:null,
+    ['8','Materjalide tarne (EXW Poola)','komplekt','1','—',m(delivery*k)],
+    extra>0?['9','Mehhanismide rent ja lisaseadmed','komplekt','1','—',m(extra*k)]:null,
+    foundCount2>0?['9a','Punktvundament — materjalid','tk',foundCount2,m(foundMatPrc2*k),m(foundMat2*k)]:null,
+    foundCount2>0?['9b','Punktvundament — paigaldus','tk',foundCount2,m(foundInstPrc2*k),m(foundInst2*k)]:null,
+    ['10','Inseneriprojekt (3% väärtusest)','komplekt','1','—',m(projectFee*k)],
+  ].filter(Boolean);
+
+  const specs=[
+    ['Angaari pikkus',L+' m'],['Angaari laius',W+' m'],['Seina kõrgus',H+' m'],
+    ['Ehituse pindala',m(area)+' m²'],['Seinte pindala',m(wallArea)+' m²'],
+    ['Katuse pindala',m(roofArea)+' m²'],['Soojustuse tüüp',insulName],
+    ['Seina paneeli paksus',wT+' mm'],['Katusepaneeli paksus',rT+' mm'],
+    ['Katuse tüüp',roofTypeName],['Kaal',steelTons.toFixed(2)+' t ('+steelKg+' kg/m²)'],
+    ['Lumetsoon','Tsoon '+zoneName],
+  ];
+
+  const kpHtml=`
+<div id="kp-block" style="font-family:'Inter',sans-serif;max-width:920px;margin:32px auto 0;background:#fff;border:1px solid #B8D8F0;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(30,78,122,0.12)">
+  <div style="background:#EBF4FB;border-bottom:2px solid #E8500A;padding:24px 32px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <div>
+      <div style="display:inline-block;background:#E8500A;color:#fff;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:2px;margin-bottom:10px">Kommertspakkumine</div>
+      <div style="color:#1E4E7A;font-size:24px;font-weight:700;font-family:'Inter Tight',sans-serif;line-height:1.1">S HALLE — Angaar ${L}×${W}×${H} m</div>
+      <div style="color:#6B8299;font-size:12px;margin-top:5px">${insulName}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="color:#6B8299;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase">KP kuupäev</div>
+      <div style="color:#1E4E7A;font-size:14px;font-weight:600;margin-top:2px">${today}</div>
+      <div style="color:#6B8299;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:8px">Kehtiv kuni</div>
+      <div style="color:#E8500A;font-size:14px;font-weight:700;margin-top:2px">${validity}</div>
+    </div>
+  </div>
+  <div style="background:#EBF4FB;padding:12px 32px;display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #B8D8F0">
+    ${specs.map(r=>`<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:9px;font-weight:600;color:#8BA3BE;letter-spacing:1px;text-transform:uppercase">${r[0]}</span><span style="font-size:12px;font-weight:600;color:#1E4E7A">${r[1]}</span></div>`).join('')}
+  </div>
+  <div style="padding:24px 32px">
+    <div style="font-family:'Inter Tight',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#2E6DA4;margin-bottom:12px">Pakkumise koosseis</div>
+    <table id="kp-table" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead>
+        <tr style="background:#2E6DA4">
+          <th style="padding:9px 10px;color:#fff;font-size:10px;letter-spacing:1px;text-transform:uppercase;text-align:left;width:28px">№</th>
+          <th style="padding:9px 10px;color:#fff;font-size:10px;letter-spacing:1px;text-transform:uppercase;text-align:left">Nimetus</th>
+          <th style="padding:9px 10px;color:#fff;font-size:10px;text-align:center;white-space:nowrap">Ühik</th>
+          <th style="padding:9px 10px;color:#fff;font-size:10px;text-align:center;white-space:nowrap">Kogus</th>
+          <th style="padding:9px 10px;color:#fff;font-size:10px;text-align:right;white-space:nowrap">Hind/ühik €</th>
+          <th style="padding:9px 10px;color:#fff;font-size:10px;text-align:right;white-space:nowrap">Summa €</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map((r,i)=>`<tr style="background:${i%2===0?'#F7FBFF':'#fff'};border-bottom:1px solid #D0E8F7">
+          <td style="padding:9px 10px;color:#8BA3BE;font-weight:600">${r[0]}</td>
+          <td style="padding:9px 10px;color:#1A2D40;line-height:1.4">${r[1]}</td>
+          <td style="padding:9px 10px;color:#4A6080;text-align:center">${r[2]}</td>
+          <td style="padding:9px 10px;color:#4A6080;text-align:center;font-weight:600">${r[3]}</td>
+          <td style="padding:9px 10px;color:#4A6080;text-align:right">${r[4]}</td>
+          <td style="padding:9px 10px;color:#1E4E7A;text-align:right;font-weight:700;font-family:'Inter Tight',sans-serif;font-size:14px">${r[5]}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <div style="background:#EBF4FB;border:2px solid #E8500A;border-radius:8px;padding:16px 24px;text-align:right;min-width:280px">
+        <div style="color:#6B8299;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px">KOKKU KÄIBEMAKSUTA</div>
+        <div style="color:#E8500A;font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:700;line-height:1">${m(salePrice)} €</div>
+        <div style="color:#6B8299;font-size:11px;margin-top:5px">${m(salePrice/area)} €/m² · ${m(area)} m²</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:#F0F8FF;border:1px solid #B8D8F0;border-radius:6px;padding:14px 18px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#4A6080;margin-bottom:8px">Tingimused</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;font-size:11px;color:#4A6080;line-height:1.5">
+        <div>▸ KP kehtib kuni ${validity} (14 tööpäeva)</div>
+        <div>▸ Makse: 50% ettemaks / 50% enne paigaldust</div>
+        <div>▸ Tarne: EXW tehas Poola + vedu</div>
+        <div>▸ Paigaldus: 3–5 nädalat alates vundamendi valmimisest</div>
+        <div>▸ Garantii: 5 aastat konstruktsioonile, 10 aastat paneelodele</div>
+        <div>▸ Toodetud vastavalt PN-EN 14509 (CE märgistus)</div>
+        <div>▸ Cenas käibemaksuta</div>
+        <div>▸ Vundament ja maatööd ei sisaldu KP-s</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:2px solid #E8500A;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-family:'Inter Tight',sans-serif;font-size:16px;font-weight:700;color:#1E4E7A">S Panel SIA</div>
+        <div style="font-size:11px;color:#8BA3BE;margin-top:1px">Tallinn · Rīga · Vilnius</div>
+      </div>
+      <div style="font-size:11px;color:#4A6080;text-align:right;line-height:1.7">
+        sell@s-panel.eu &nbsp;|&nbsp; +371 66 118 003 (LV) &nbsp;|&nbsp; +372 56 616 001 (EE)<br>www.s-panel.lv
+      </div>
+    </div>
+  </div>
+</div>
+<div style="max-width:920px;margin:14px auto 48px;display:flex;gap:10px;flex-wrap:wrap">
+  <button onclick="copyToClipboard()" style="flex:1;min-width:160px;background:#2E6DA4;color:#fff;border:none;border-radius:6px;padding:12px 16px;font-family:'Inter Tight',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase">📋 Kopeeri tabel (Excel)</button>
+  <button onclick="window.print()" style="flex:1;min-width:160px;background:#E8500A;color:#fff;border:none;border-radius:6px;padding:12px 16px;font-family:'Inter Tight',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase">🖨 Prindi / PDF</button>
+  <button onclick="closeKP()" style="background:#EBF4FB;color:#4A6080;border:1px solid #B8D8F0;border-radius:6px;padding:12px 16px;font-family:'Inter Tight',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase">✕ Sulge</button>
+</div>`;
+
+  const ex=document.getElementById('kp-wrapper');
+  if(ex)ex.remove();
+  const wrap=document.createElement('div');
+  wrap.id='kp-wrapper';
+  wrap.innerHTML=kpHtml;
+  document.body.appendChild(wrap);
+  setTimeout(()=>wrap.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function closeKP(){const el=document.getElementById('kp-wrapper');if(el)el.remove();}
+
+function copyToClipboard(){
+  const table=document.getElementById('kp-table');
+  if(!table)return;
+  let tsv='';
+  table.querySelectorAll('tr').forEach(row=>{
+    const cells=row.querySelectorAll('th,td');
+    tsv+=Array.from(cells).map(c=>c.innerText.trim().replace(/\t/g,' ')).join('\t')+'\n';
+  });
+  navigator.clipboard.writeText(tsv).then(()=>{
+    const btn=document.querySelector('button[onclick="copyToClipboard()"]');
+    const orig=btn.innerHTML;
+    btn.innerHTML='✅ Kopeeritud! Kleebi: Ctrl+V';
+    btn.style.background='#1A8C5A';
+    setTimeout(()=>{btn.innerHTML=orig;btn.style.background='#2E6DA4';},3000);
+  }).catch(()=>{
+    const r=document.createRange();r.selectNode(table);
+    window.getSelection().removeAllRanges();window.getSelection().addRange(r);
+    document.execCommand('copy');alert('Tabel kopeeritud. Kleebi Excelisse: Ctrl+V');
+  });
+}
+
+buildThicknessOptions();
+updateWidthOptions();
+calc();
+</script>
+</body>
+</html>
